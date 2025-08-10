@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मासिक छात्र रिकॉर्ड</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            background-color: #fff;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        input {
+            width: 80px;
+            padding: 4px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body><h2>मासिक छात्र उपस्थिति और दूध वितरण रिकॉर्ड</h2>
+<table id="studentTable">
+    <thead>
+        <tr>
+            <th>तारीख</th>
+            <th>महीना</th>
+            <th>साल</th>
+            <th>दिन</th>
+            <th>छात्र संख्या</th>
+            <th>कुल योग (Cumulative)</th>
+            <th>सोमवार दूध पीने वाले छात्र</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table><script>
+function generateTable(year, month) {
+    const tableBody = document.getElementById("tableBody");
+    tableBody.innerHTML = "";
+    let date = new Date(year, month - 1, 1);
+    let cumulative = 0;
+
+    while (date.getMonth() === month - 1) {
+        let dayName = date.toLocaleDateString('hi-IN', { weekday: 'long' });
+        let row = document.createElement("tr");
+        let studentInput = document.createElement("input");
+        studentInput.type = "number";
+        studentInput.min = 0;
+        studentInput.value = 0;
+
+        let cumulativeCell = document.createElement("td");
+        let mondayMilkCell = document.createElement("td");
+
+        studentInput.addEventListener("input", function() {
+            updateTotals();
+        });
+
+        row.innerHTML = `
+            <td>${date.getDate()}-${date.getMonth()+1}-${date.getFullYear()}</td>
+            <td>${date.toLocaleString('hi-IN', { month: 'long' })}</td>
+            <td>${date.getFullYear()}</td>
+            <td>${dayName}</td>
+            <td></td>
+        `;
+        row.children[4].appendChild(studentInput);
+        row.appendChild(cumulativeCell);
+        row.appendChild(mondayMilkCell);
+
+        tableBody.appendChild(row);
+        date.setDate(date.getDate() + 1);
+    }
+}
+
+function updateTotals() {
+    let cumulative = 0;
+    const rows = document.querySelectorAll("#studentTable tbody tr");
+    rows.forEach(row => {
+        let day = row.children[3].textContent.trim();
+        let studentCount = parseInt(row.querySelector("input").value) || 0;
+        cumulative += studentCount;
+        row.children[5].textContent = cumulative;
+        row.children[6].textContent = (day === "सोमवार") ? studentCount : 0;
+    });
+}
+
+// Generate table for August 2025
+generateTable(2025, 8);
+</script></body>
+</html>
